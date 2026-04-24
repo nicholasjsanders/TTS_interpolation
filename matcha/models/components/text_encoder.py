@@ -375,7 +375,7 @@ class TextEncoder(nn.Module):
             duration_predictor_params.p_dropout,
         )
 
-    def forward(self, x, x_lengths, spks=None):
+    def forward(self, x, x_lengths, spks=None, interpolate_values=None):
         """Run forward pass to the transformer based encoder and duration predictor
 
         Args:
@@ -394,7 +394,14 @@ class TextEncoder(nn.Module):
             x_mask (torch.Tensor): mask for the text input
                 shape: (batch_size, 1, max_text_length)
         """
-        x = self.emb(x) * math.sqrt(self.n_channels)
+        x = self.emb(x) 
+        if interpolate_values is not None:
+            weight, origin_phone, target_phone, target_idx = interpolate_values
+            origin_phone = self.emb(origin_phone) * weight
+            target_phone = self.emb(target_phone) * (1-weight)
+            x[:, target_idx] = origin_phone + target_phone
+        
+        x = x * math.sqrt(self.n_channels)
         x = torch.transpose(x, 1, -1)
         x_mask = torch.unsqueeze(sequence_mask(x_lengths, x.size(2)), 1).to(x.dtype)
 
