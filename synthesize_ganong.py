@@ -22,7 +22,7 @@ import argparse
 
 def load_model(checkpoint_path):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu') 
-    model = MatchaTTS.load_from_checkpoint(checkpoint_path, map_location=device)
+    model = MatchaTTS.load_from_checkpoint(checkpoint_path, map_location=device, weights_only=False)
     model.eval()
     return model
 
@@ -31,7 +31,7 @@ def load_vocoder(checkpoint_path):
     h = AttrDict(v1)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu') 
     hifigan = HiFiGAN(h).to(device)
-    hifigan.load_state_dict(torch.load(checkpoint_path, map_location=device)['generator'])
+    hifigan.load_state_dict(torch.load(checkpoint_path, map_location=device, weights_only=False)['generator'])
     _ = hifigan.eval()
     hifigan.remove_weight_norm()
     return hifigan
@@ -89,6 +89,7 @@ def generate_interpolation_tuples(json_path, steps=5):
     texts = []
 
     for word, phones in data.items():
+        print(phones)
         origin_phones, target_phones = phones
         #text_tensor = torch.tensor(intersperse(text_to_sequence(word, ['english_cleaners2'])[0], 0),dtype=torch.long, device=device)
         origin_phones = intersperse(cleaned_text_to_sequence(origin_phones), 0)
@@ -181,7 +182,7 @@ if __name__ == '__main__':
         help='Path to the HiFiGAN vocoder checkpoint file.')
     parser.add_argument('--output-folder', type=str, default='synth_output',
         help='Path to the folder where synthesized audio will be saved.')
-    parser.add_argument('--ganong-phoneme-pairs', type=str, default='ganong_pairs.json',
+    parser.add_argument('--ganong-phoneme-pairs', type=str, default='phonemes_output.json',
         help='Path to the JSON file containing Ganong phoneme pairs for interpolation.')
     parser.add_argument('--n-timesteps', type=int, default=40,
         help='Number of ODE solver steps to use for synthesis.')
