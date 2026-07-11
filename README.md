@@ -21,7 +21,7 @@ conda activate matcha-tts
 ```bash
 git clone https://github.com/nicholasjsanders/TTS_interpolation.git
 cd TTS_interpolation
-pip install -e
+pip install -e .
 ```
 
 3. (For MacBook) Install espeak with brew
