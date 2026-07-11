@@ -61,6 +61,15 @@ python phonemize_ganong.py --input_file <TEXT_INPUT_FILE, e.g. ganong_words.txt>
 
 ```text
 {
+    "couch": "kˈaʊtʃ",
+    "tarp": "tˈɑːɹp",
+    "kiss": "kˈɪs",
+    "gift": "ɡˈɪft"
+}  
+```
+Afterwards, you can manually modify the file to contain minimal pairs and store it as such:
+```text
+{
     "couch": ["kˈaʊtʃ", "gˈaʊtʃ"],
     "tarp": ["tˈɑːɹp", "dˈɑːɹp"],
     "kiss": ["kˈɪs", "gˈɪs"],
